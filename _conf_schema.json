@@ -261,6 +261,12 @@
     "default": true,
     "hint": "自动发现 Codex Bridge、陪它玩、自娱自乐和短期共享情绪。共享心境、当前会话的相处与活动背景；未安装的能力自动略过，单独安装也能使用。"
   },
+  "link_literary_arts": {
+    "type": "bool",
+    "default": true,
+    "description": "感受文学艺术的创作经历",
+    "hint": "作品送达后，理解自己是应邀创作还是闲时有感而发，用共同经历和创作心情继续思考。"
+  },
   "time_awareness": {
     "description": "像人一样感受现实中的聊天间隔",
     "type": "bool",

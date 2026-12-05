@@ -88,9 +88,14 @@ class ShortTermMoodPlugin(Star):
                     result["conversation_time"] = {"seconds_since_real_exchange": max(0, round(time.time() - previous))}
         return result
 
+    def companion_creative_work(self, packet):
+        if (self.config.get("link_literary_arts", True)
+                and packet.get("source") == "literary_arts" and packet.get("kind") == "creative_work"):
+            self.companion_observe(packet)
+
     def companion_observe(self, packet):
         if (self.closing or not self.config.get("enabled", True) or not self.link.enabled
-                or packet["kind"] not in {"game_turn", "leisure_experience"}):
+                or packet["kind"] not in {"game_turn", "leisure_experience", "creative_work"}):
             return
         data = packet["data"]
         event = SimpleNamespace(
