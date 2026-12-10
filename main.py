@@ -125,6 +125,8 @@ class ShortTermMoodPlugin(Star):
     @filter.on_llm_response(priority=-100)
     async def finish_response(self, event: AstrMessageEvent, response):
         self.link.end(event, response)
+        if event.get_extra("san_si_er_xing.superseded"):
+            return
         generation = self.conversation_generations.get(conversation_key(event.unified_msg_origin), 0)
         if (event.get_extra(TIME_CONTEXT) and event_kind(event) == "dialogue"
                 and (event.get_extra("short_term_mood.clock_generation") or 0) == generation
@@ -293,7 +295,10 @@ class ShortTermMoodPlugin(Star):
         if persona_id == "[%None]":
             return ""
         if persona_id == "_chatui_default_":
-            from astrbot.core.astr_main_agent_resources import CHATUI_SPECIAL_DEFAULT_PERSONA_PROMPT
+            try:
+                from astrbot.core.astr_agent_runtime.main_agent.persona import CHATUI_SPECIAL_DEFAULT_PERSONA_PROMPT
+            except ModuleNotFoundError:
+                from astrbot.core.astr_main_agent_resources import CHATUI_SPECIAL_DEFAULT_PERSONA_PROMPT
 
             return CHATUI_SPECIAL_DEFAULT_PERSONA_PROMPT if event.get_extra("enable_default_system_prompt") is not False else ""
         if persona_id:
@@ -347,13 +352,15 @@ class ShortTermMoodPlugin(Star):
         if isinstance(temporal, dict):
             recent_request = copy.copy(request)
             recent_request.contexts = temporal["recent_dialogue"]
+        merged = event.get_extra("san_si_er_xing.merged_dialogue.v1") or {}
+        human = merged.get("text") or request.prompt or event.get_message_str() or ""
         return AppraisalJob(
             generation=self.generation,
             key=key,
             persona=persona,
             origin=event.unified_msg_origin,
             provider_id=provider_id,
-            prompt="" if proactive else (request.prompt or event.get_message_str() or "")[-10000:],
+            prompt="" if proactive else human[-10000:],
             recent=[] if proactive else self.recent_dialogue(recent_request),
             images=list(request.image_urls or [])[:2] if self.config.get("analyze_images", True) and not proactive else [],
             proactive=proactive,
