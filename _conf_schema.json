@@ -5,11 +5,11 @@
     "default": true
   },
   "analysis_provider_id": {
-    "description": "情绪评估模型 Provider ID",
+    "description": "情绪评估模型",
     "type": "string",
     "default": "",
     "_special": "select_provider",
-    "hint": "选择已配置的模型，留空时使用当前会话模型。检测在后台排队进行，完成后影响后续回复。可选独立 Provider 减少与聊天模型的额度竞争。"
+    "hint": "选择具体的聊天模型。留空跟随当前会话模型。使用独立模型可以减少与聊天模型的额度竞争。"
   },
   "analyze_images": {
     "description": "评估当前消息中的图片或表情",
